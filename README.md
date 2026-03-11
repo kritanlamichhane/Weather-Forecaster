@@ -1,6 +1,6 @@
 # AI Weather Forecast
 
-A modern weather forecasting web application built for a 2nd year CSE internship project. It combines **live weather data** from the OpenWeatherMap API with a **Machine Learning prediction** for tomorrow's temperature using scikit-learn's Linear Regression.
+A modern weather forecasting web application . It combines **live weather data** from the OpenWeatherMap API with a **Machine Learning prediction** for tomorrow's temperature using scikit-learn's Linear Regression.
 
 ---
 
@@ -69,7 +69,7 @@ python app.py
 ```
 
 ### 5. Open in Browser
-Go to [http://127.0.0.1:5000](http://127.0.0.1:5000)
+
 
 ---
 
