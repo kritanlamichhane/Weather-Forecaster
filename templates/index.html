@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Weather Forecaster</title>
+    <meta name="description" content="Real-time weather data powered by ML">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Left Column -->
+        <div class="main-column">
+            
+            <!-- Search Section -->
+            <form id="weather-form" class="search-section">
+                <div class="search-wrapper">
+                    <label for="city-input">Enter City Name</label>
+                    <div class="input-group">
+                        <input type="text" id="city-input" placeholder="London" required autocomplete="off">
+                        <button type="submit" id="search-btn">Search</button>
+                    </div>
+                </div>
+                <div id="error-message" class="error-msg hidden"></div>
+            </form>
+
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>Analyzing atmosphere data...</p>
+            </div>
+
+            <!-- Content Area (Hidden initially) -->
+            <div id="weather-content" class="content-area hidden">
+                
+                <!-- Large Current Weather Card -->
+                <section class="glass-panel main-weather-card fade-in">
+                    <!-- Top section: City Name & Condition Icon -->
+                    <div class="weather-top">
+                        <div class="weather-icon-large">
+                            <!-- Placeholder icon, replaced by JS -->
+                            <img id="weather-icon" src="https://openweathermap.org/img/wn/02d@4x.png" alt="Weather">
+                        </div>
+                        <div class="weather-info-main">
+                            <h1 id="city-name">London, UK</h1>
+                            <div class="temperature" id="current-temp">15&deg;C</div>
+                            <h3 class="condition-text" id="weather-desc">Partly Cloudy</h3>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Bar: Metrics -->
+                    <div class="metrics-bar">
+                        <div class="metric">
+                            <i class="fa-solid fa-droplet"></i>
+                            <div class="metric-text">
+                                <span class="metric-label">Humidity:</span>
+                                <span class="metric-val" id="humidity">72%</span>
+                            </div>
+                        </div>
+                        <div class="metric-divider"></div>
+                        <div class="metric">
+                            <i class="fa-solid fa-wind"></i>
+                            <div class="metric-text">
+                                <span class="metric-label">Wind Speed:</span>
+                                <span class="metric-val" id="wind-speed">5 m/s</span>
+                            </div>
+                        </div>
+                </section>
+
+                <!-- ML Prediction Dark Card -->
+                <section class="ml-card fade-in" id="ml-section" style="animation-delay: 0.1s;">
+                    <div class="ml-badge">
+                        <span class="pulse-dot"></span> ML PREDICTION ACTIVE
+                    </div>
+                    
+                    <h2 class="ml-title">Tomorrow's Forecast &mdash; Random Forest Model</h2>
+                    
+                    <div class="ml-content">
+                        <!-- Left Side: Temperature -->
+                        <div class="ml-temp-container">
+                            <div class="ml-temp" id="ml-temp-display">--&deg;<span>C</span></div>
+                            <p class="ml-subtitle">Predicted temperature &middot; trained on 90-day local data</p>
+                            
+                            <div class="ml-features">
+                                Features used: temp, humidity,<br>wind, pressure, dew point
+                            </div>
+                        </div>
+                        
+                        <!-- Right Side: Progress Bars -->
+                        <div class="ml-bars-container">
+                            <div class="ml-bar-group">
+                                <div class="bar-labels">
+                                    <span>Model Confidence</span>
+                                    <span id="ml-confidence-text">--%</span>
+                                </div>
+                                <div class="bar-track">
+                                    <div class="bar-fill green-gradient" id="ml-confidence-bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="ml-bar-group">
+                                <div class="bar-labels">
+                                    <span>Humidity Pred.</span>
+                                    <span id="ml-humidity-text">--%</span>
+                                </div>
+                                <div class="bar-track">
+                                    <div class="bar-fill blue-gradient" id="ml-humidity-bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5-Day Forecast -->
+                <section class="forecast-section fade-in" style="animation-delay: 0.1s;">
+                    <h2>5-Day Forecast</h2>
+                    <div class="forecast-row" id="forecast-container">
+                        <!-- Forecast cards injected by JS -->
+                    </div>
+                </section>
+                
+            </div> <!-- End weather-content -->
+
+        </div> <!-- End main-column -->
+
+        <!-- Sidebar Right Column -->
+        <aside class="sidebar-column glass-panel">
+            <h2>Project Info & API Integration</h2>
+            
+            <div class="sidebar-block">
+                <h3>API Provider</h3>
+                <div class="provider-info">
+                    <img src="https://openweathermap.org/themes/openweathermap/assets/img/logo_white_cropped.png" alt="OWM Logo" style="filter: invert(1); width: 40px;">
+                    <span>Powered by OpenWeatherMap API</span>
+                </div>
+            </div>
+
+            <div class="sidebar-block">
+                <h3>JSON Handling Demo</h3>
+                <div class="json-demo">
+                    <div class="json-header">Raw JSON Response (Last API Call)</div>
+                    <pre><code id="json-code">
+&lt;code&gt;
+  "main": {
+    "temp": 15.2,
+    "humidity": 72
+  },
+  "weather": [
+    {
+      "main": "Clouds",
+      "description": "partly cloudy"
+    }
+  ]
+&lt;/code&gt;
+                    </code></pre>
+                </div>
+            </div>
+
+            <div class="sidebar-block">
+                <h3>Dev Notes</h3>
+                <ul class="dev-notes">
+                    <li>Tech Stack: HTML, CSS (Glassmorphism), JS (Fetch API), Flask (Python Backend)</li>
+                    <li>ML Feature: Predicts tomorrow's temp using scikit-learn Linear Regression.</li>
+                    <li>Status: <span id="api-status">Waiting for input...</span></li>
+                </ul>
+            </div>
+        </aside>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
